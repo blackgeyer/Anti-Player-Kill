@@ -99,13 +99,15 @@ public class CombatListener implements Listener {
             for (UUID attackerId : attackers) {
                 Player attacker = victim.getServer().getPlayer(attackerId);
                 if (attacker == null) continue;
+                if (attacker.hasPermission("antipk.bypass.aggression")) continue;
 
                 if (!combatManager.isSelfDefense(attacker, victim)) {
                     judgementManager.processRdm(attacker, victim);
                     isRdm = true;
                 }
             }
-        } else if (killer != null && !killer.equals(victim)) {
+        } else if (killer != null && !killer.equals(victim)
+                && !killer.hasPermission("antipk.bypass.aggression")) {
             if (!combatManager.isSelfDefense(killer, victim)) {
                 judgementManager.processRdm(killer, victim);
                 isRdm = true;

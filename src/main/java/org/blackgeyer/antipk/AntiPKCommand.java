@@ -27,8 +27,8 @@ public class AntiPKCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length == 0) {
-            MessageUtil.sendMessage(sender, ConfigLoader.reloadUsage);
+        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+            MessageUtil.sendList(sender, ConfigLoader.help);
             return true;
         }
 
@@ -199,7 +199,7 @@ public class AntiPKCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        MessageUtil.sendMessage(sender, ConfigLoader.reloadUsage);
+        MessageUtil.sendList(sender, ConfigLoader.help);
         return true;
     }
 

@@ -1,15 +1,15 @@
 package org.blackgeyer.antipk;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.util.ArrayList;
 import java.util.Base64;
-import java.util.List;
 
 public class Dump {
     private final int id;
@@ -20,7 +20,7 @@ public class Dump {
     private boolean expired;
     private final String itemsBase64;
 
-    private transient List<ItemStack> cachedItems;
+    private transient ItemStack[] cachedItems;
 
     public Dump(int id, String playerName, String killerName, String killType, long timestamp, boolean expired, String itemsBase64) {
         this.id = id;
@@ -33,19 +33,19 @@ public class Dump {
     }
 
     public static Dump fromPlayer(int id, Player victim, String killerName, String killType) {
-        List<ItemStack> items = new ArrayList<>();
-        for (ItemStack item : victim.getInventory().getContents()) {
-            if (item != null) {
-                items.add(item.clone());
+        ItemStack[] contents = victim.getInventory().getContents().clone();
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] != null) {
+                contents[i] = contents[i].clone();
             }
         }
-        String base64 = serializeItems(items);
+        String base64 = serializeItems(contents);
         Dump dump = new Dump(id, victim.getName(), killerName, killType, System.currentTimeMillis(), false, base64);
-        dump.cachedItems = items;
+        dump.cachedItems = contents;
         return dump;
     }
 
-    public List<ItemStack> getItems() {
+    public ItemStack[] getItems() {
         if (cachedItems == null) {
             cachedItems = deserializeItems(itemsBase64);
         }
@@ -53,50 +53,43 @@ public class Dump {
     }
 
     public boolean canFitInInventory(Player target) {
-        List<ItemStack> items = getItems();
-        int emptySlots = 0;
-        for (ItemStack item : target.getInventory().getStorageContents()) {
-            if (item == null) {
-                emptySlots++;
-            }
+        Inventory copy = Bukkit.createInventory(null, 36);
+        copy.setStorageContents(target.getInventory().getStorageContents().clone());
+        for (ItemStack item : getItems()) {
+            if (item == null) continue;
+            if (!copy.addItem(item.clone()).isEmpty()) return false;
         }
-        return emptySlots >= items.size();
+        return true;
     }
 
     public void applyToPlayer(Player target) {
         for (ItemStack item : getItems()) {
+            if (item == null) continue;
             target.getInventory().addItem(item.clone());
         }
     }
 
-    private static String serializeItems(List<ItemStack> items) {
-        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-             BukkitObjectOutputStream dataOutput = new BukkitObjectOutputStream(outputStream)) {
-            dataOutput.writeInt(items.size());
-            for (ItemStack item : items) {
-                dataOutput.writeObject(item);
-            }
-            dataOutput.flush();
-            return Base64.getEncoder().encodeToString(outputStream.toByteArray());
+    private static String serializeItems(ItemStack[] items) {
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream();
+             BukkitObjectOutputStream data = new BukkitObjectOutputStream(out)) {
+            data.writeObject(items);
+            data.flush();
+            return Base64.getEncoder().encodeToString(out.toByteArray());
         } catch (Exception e) {
             e.printStackTrace();
             return "";
         }
     }
 
-    private static List<ItemStack> deserializeItems(String base64) {
-        List<ItemStack> items = new ArrayList<>();
-        if (base64 == null || base64.isEmpty()) return items;
-        try (ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64.getDecoder().decode(base64));
-             BukkitObjectInputStream dataInput = new BukkitObjectInputStream(inputStream)) {
-            int size = dataInput.readInt();
-            for (int i = 0; i < size; i++) {
-                items.add((ItemStack) dataInput.readObject());
-            }
+    private static ItemStack[] deserializeItems(String base64) {
+        if (base64 == null || base64.isEmpty()) return new ItemStack[0];
+        try (ByteArrayInputStream in = new ByteArrayInputStream(Base64.getDecoder().decode(base64));
+             BukkitObjectInputStream data = new BukkitObjectInputStream(in)) {
+            return (ItemStack[]) data.readObject();
         } catch (Exception e) {
             e.printStackTrace();
+            return new ItemStack[0];
         }
-        return items;
     }
 
     public int getId() { return id; }

@@ -1,6 +1,7 @@
 package org.blackgeyer.antipk;
 
 import org.bukkit.configuration.file.FileConfiguration;
+import java.util.List;
 
 public class ConfigLoader {
 
@@ -84,7 +85,7 @@ public class ConfigLoader {
     // System messages
     public static String msgReloadSuccess;
     public static String msgNoPermission;
-    public static String reloadUsage;
+    public static List<String> help;
     public static String initErrorMsg;
 
     public static String dumpNotFound;
@@ -185,7 +186,7 @@ public class ConfigLoader {
         // System messages uploading
         msgReloadSuccess = config.getString("messages.system.reload-success");
         msgNoPermission = config.getString("messages.system.no-permission");
-        reloadUsage = config.getString("messages.system.reload-usage");
+        help = config.getStringList("messages.system.help");
         initErrorMsg = config.getString("messages.system.initiator-error-msg");
 
         // Dump messages uploading
