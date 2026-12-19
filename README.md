@@ -6,7 +6,7 @@
 > **Author / Автор:** blackgeyer (also known as BlackGeier) | **Version / Версия:** 1.1.11 | **License / Лицензия:** GPLv3  
 > **Plugin Showcase / Видео с демонстрацией:** [Watch on Odysee](https://odysee.com/@blackgeyer:7/anti-player-kill-minecraft-plugin---001:6?r=FigUHodafNMPFnT1U4KyPvSuhe935aCt)
 
-> **Discord**: https://discord.gg/TvgqnJNKXW
+> **Contact:** blackgeyer@tuta.io
 
 English
 **Anti Player Kill** is a Paper/Folia plugin designed to prevent unauthorized player kills (RDM), enforce punishment rules, and provide system mechanisms for inventory safety and consensual PvP duels.
